@@ -37,10 +37,10 @@ jobs:
       # CI-only throwaway credentials for the service container above.
       DATABASE_URL: postgresql+psycopg://billsaathi:billsaathi@localhost:5432/billsaathi_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Enable pgvector
         run: PGPASSWORD=billsaathi psql -h localhost -U billsaathi -d billsaathi_test -c "CREATE EXTENSION IF NOT EXISTS vector;"
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: api/uv.lock
@@ -62,13 +62,13 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           package_json_file: web/package.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
