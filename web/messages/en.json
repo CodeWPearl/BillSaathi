@@ -1,0 +1,26 @@
+{
+  "Meta": {
+    "title": "BillSaathi",
+    "description": "Understand your electricity bill, in your own language."
+  },
+  "Home": {
+    "title": "BillSaathi",
+    "tagline": "Understand your electricity bill, in your own language.",
+    "placeholderNote": "Work in progress. The full design arrives later."
+  },
+  "Health": {
+    "label": "API status",
+    "loading": "Checking…",
+    "ok": "Connected (version {version})",
+    "error": "Not reachable"
+  },
+  "Language": {
+    "label": "Language",
+    "bn": "বাংলা",
+    "hi": "हिन्दी",
+    "en": "English"
+  },
+  "Footer": {
+    "disclaimer": "Independent prototype. Not affiliated with CESC. Synthetic data."
+  }
+}

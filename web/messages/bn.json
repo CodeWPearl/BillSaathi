@@ -1,0 +1,26 @@
+{
+  "Meta": {
+    "title": "BillSaathi",
+    "description": "নিজের ভাষায় বিদ্যুৎ বিল বুঝে নিন।"
+  },
+  "Home": {
+    "title": "BillSaathi",
+    "tagline": "নিজের ভাষায় বিদ্যুৎ বিল বুঝে নিন।",
+    "placeholderNote": "কাজ চলছে। সম্পূর্ণ ডিজাইন পরে আসবে।"
+  },
+  "Health": {
+    "label": "API অবস্থা",
+    "loading": "যাচাই করা হচ্ছে…",
+    "ok": "সংযুক্ত (সংস্করণ {version})",
+    "error": "সংযোগ করা যাচ্ছে না"
+  },
+  "Language": {
+    "label": "ভাষা",
+    "bn": "বাংলা",
+    "hi": "हिन्दी",
+    "en": "English"
+  },
+  "Footer": {
+    "disclaimer": "স্বাধীন প্রোটোটাইপ। CESC-এর সঙ্গে যুক্ত নয়। কৃত্রিম ডেটা।"
+  }
+}
