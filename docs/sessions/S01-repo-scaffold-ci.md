@@ -68,7 +68,7 @@ Create a tiny throwaway endpoint /api/health/ml that lazily imports LightGBM and
 - [x] `make dev-api` (`just dev-api`) serves `/api/health`
 - [x] `make dev-web` (`just dev-web`) shows the health status from the API through the rewrite
 - [ ] Postgres runs in Docker and `/api/health/db` returns ok
-- [ ] CI passes on GitHub
+- [x] CI passes on GitHub
 - [x] `.env` is ignored; `.env.example` is complete
 - [x] next-intl set up with a missing-key test
 - [ ] Walking skeleton live on Vercel + Neon
