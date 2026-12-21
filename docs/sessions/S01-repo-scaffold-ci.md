@@ -54,7 +54,7 @@ In web/, set up next-intl with locales bn, hi and en (default bn for consumer pa
 ## Part 1.10 — Walking-skeleton deployment (week 1)
 
 ```
-Deploy a minimal version now so platform problems appear in week 1, not week 6. Give me step-by-step instructions to: create the Neon project and enable the needed extensions; set compute to the smallest size; create two Vercel projects from this public GitHub repo (root api/ and root web/) with the environment variables they need; deploy; and confirm that production /api/health, /api/health/db and the web page (through the /api rewrite) all work. Do not deploy yourself; walk me through it and verify with curl afterwards.
+Deploy a minimal version now so platform problems appear in week 1, not week 6. Give me step-by-step instructions to: create the Supabase project (region Mumbai), turn off the Data API, enable the vector extension, and note the Postgres version so local Docker and CI can match it; create two Vercel projects from this public GitHub repo (root api/ and root web/) with the environment variables they need; deploy; and confirm that production /api/health, /api/health/db and the web page (through the /api rewrite) all work. Do not deploy yourself; walk me through it and verify with curl afterwards.
 ```
 
 ## Part 1.11 — ML runtime check on Vercel
@@ -71,12 +71,12 @@ Create a tiny throwaway endpoint /api/health/ml that lazily imports LightGBM and
 - [x] CI passes on GitHub
 - [x] `.env` is ignored; `.env.example` is complete
 - [x] next-intl set up with a missing-key test
-- [ ] Walking skeleton live on Vercel + Neon
+- [ ] Walking skeleton live on Vercel + Supabase
 - [ ] ML library confirmed working on Vercel (or switched, with the decision recorded)
 
 ## Session log
 
 **2026-12-21 (parts 1.1–1.5, 1.8, 1.9 done; not committed yet).** Built: monorepo layout, FastAPI skeleton (config, NullPool DB, UTC time helpers, JSON logs with request IDs, optional Sentry, /api/health and /api/health/db), Docker pgvector compose, Next.js 16 app with next-intl (bn/hi/en) and an /api rewrite, CI workflow, justfile (Makefile replaced by just; see docs/decisions.md D1). 20 API tests pass, 1 skipped (needs DB); lint, mypy, typecheck, i18n check and `next build` pass.
 Verified locally: /api/health works directly and through the web rewrite; /bn, /hi, /en render; the browser shows "connected".
-Skipped: DB health against a real database (Docker not installed); 1.6 commit and push (waiting for approval); 1.10 Vercel + Neon deploy and 1.11 ML runtime check (need the human's accounts).
+Skipped: DB health against a real database (Docker not installed); 1.6 commit and push (waiting for approval); 1.10 Vercel + Supabase deploy and 1.11 ML runtime check (need the human's accounts).
 Open: the `make dev-*` items in the checklist are `just dev-*`; the CI run on GitHub happens after the first push.

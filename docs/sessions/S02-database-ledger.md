@@ -29,7 +29,7 @@ Use enums for every closed set. Add sensible indexes (consumer_code, bill period
 ## Part 2.2 — Migrations
 
 ```
-Set up Alembic in api/ using the SQLModel metadata and DATABASE_URL from settings. Generate the initial migration, review it for correctness, and apply it to the local Docker database. Add make targets: migrate, makemigration name=..., db-reset (drops and recreates, local only, refuses to run if DATABASE_URL contains neon.tech).
+Set up Alembic in api/ using the SQLModel metadata and DATABASE_URL from settings. Generate the initial migration, review it for correctness, and apply it to the local Docker database. Add make targets: migrate, makemigration name=..., db-reset (drops and recreates, local only, refuses to run if DATABASE_URL points at Supabase; use is_hosted_database() from app/core/db.py).
 ```
 
 ## Part 2.3 — Ledger service
@@ -47,7 +47,7 @@ Add a FastAPI router /api/consumers with GET /{consumer_code} (consumer view) an
 ## Acceptance checklist
 
 - [ ] Migration applies cleanly on an empty database
-- [ ] `db-reset` refuses to touch a Neon URL
+- [ ] `db-reset` refuses to touch a Supabase URL
 - [ ] Consumer view returns everything in one call
 - [ ] Tests pass
 

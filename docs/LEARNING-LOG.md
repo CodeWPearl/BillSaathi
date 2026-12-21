@@ -17,7 +17,7 @@ We installed the missing tools (pnpm, uv, just, Python 3.12) and built the skele
 ```
  Browser ──► Next.js (web/)  ──/api/* rewrite──►  FastAPI (api/)  ──►  Postgres + pgvector
    bn/hi/en pages              one public URL       health, later all      Docker locally,
-   TanStack Query                                   engines + LLM tools    Neon in production
+   TanStack Query                                   engines + LLM tools    Supabase in production
                      GitHub Actions CI checks both apps on every push
 ```
 Everything later (ledger, calculator, guard, reconciler, LLM, RAG) plugs into `api/app/...`; every screen plugs into `web/app/[locale]/...`.
@@ -26,7 +26,7 @@ Everything later (ledger, calculator, guard, reconciler, LLM, RAG) plugs into `a
 - **Monorepo:** one Git repository holding several apps (`api/`, `web/`). One CI, one history, and changes that touch both sides go in one commit.
 - **uv:** a fast Python package and version manager. `uv add x` records a dependency in `pyproject.toml` and pins exact versions in `uv.lock`; `uv run cmd` runs inside the project's virtual environment.
 - **pydantic-settings:** a class whose fields are read from environment variables. Missing or wrong values fail at startup, not halfway through a request. `SecretStr` hides keys in logs and `repr()`.
-- **NullPool:** SQLAlchemy opens a fresh DB connection per use and closes it. On serverless hosting, where instances freeze at any time, held connections would leak; Neon's *pooled* endpoint does the pooling server-side instead.
+- **NullPool:** SQLAlchemy opens a fresh DB connection per use and closes it. On serverless hosting, where instances freeze at any time, held connections would leak; Supabase's *transaction-mode pooler* (Supavisor, port 6543) does the pooling server-side instead. Because that pooler swaps server connections between transactions, prepared statements are turned off (`prepare_threshold=None`).
 - **Request ID + JSON logs:** every request gets an ID (sent back in the `X-Request-ID` header) and every log line is one JSON object. When a user reports a problem, you search the logs for that one ID.
 - **Next.js rewrite:** `/api/:path*` on the web app is forwarded to the API. The browser sees one domain, which means no CORS problems and no API keys in the browser.
 - **next-intl:** keeps all UI text in `messages/{bn,hi,en}.json`. A script fails CI if any key is missing in one language.
@@ -50,7 +50,7 @@ Everything later (ledger, calculator, guard, reconciler, LLM, RAG) plugs into `a
 See `docs/decisions.md` (D1–D6). In short: `just` over `make` (works on Windows); Python pinned to 3.12; Next.js 16's new `proxy.ts` and generated route types; the locale is always in the URL so pages can be static; Sentry stays optional.
 
 ### 6. Interview questions
-1. **Why NullPool with Neon?** Serverless functions freeze between requests, so a client-side pool keeps dead connections. NullPool plus Neon's PgBouncer endpoint gives one short connection per request, with the pooling done on the server.
+1. **Why NullPool with Supabase's pooler, and why disable prepared statements?** Serverless functions freeze between requests, so a client-side pool keeps dead connections. NullPool plus Supabase's transaction-mode pooler gives one short connection per request, with pooling done on the server. In transaction mode each transaction may land on a different server connection, so a statement prepared on one connection is missing on the next; psycopg's automatic preparing is switched off.
 2. **How do you keep secrets out of the repo?** `.env` is git-ignored; `.env.example` lists every name with no values, and a test fails if a value appears in it. Settings use `SecretStr`, and the health check never returns driver error text.
 3. **Why proxy `/api` through Next.js instead of calling the API directly?** One origin for users, no CORS in production, and LLM keys stay on the server.
 4. **What does your CI do, and why run Postgres in it?** Ruff, mypy and pytest for the API against a pgvector Postgres service; lint, typecheck, i18n check and a production build for the web app. It tests against the real database engine rather than SQLite, which behaves differently.

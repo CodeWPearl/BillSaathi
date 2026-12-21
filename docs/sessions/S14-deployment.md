@@ -1,12 +1,12 @@
-# S14 — Deployment: Vercel, Neon, webhooks and scheduler
+# S14 — Deployment: Vercel, Supabase, webhooks and scheduler
 
 **Goal:** a live, always-on public demo at ₹0.
-**Prerequisites:** S13. Vercel and Neon accounts from S00.
+**Prerequisites:** S13. Vercel and Supabase accounts from S00.
 
 ## Part 14.1 — Production database
 
 ```
-Prepare production on Neon (the project already exists from S01 part 1.10): use the pooled connection string as DATABASE_URL and the direct string as DATABASE_URL_DIRECT in a separate .env.production file (ignored by git), confirm compute is capped at the smallest size, enable pgvector (CREATE EXTENSION IF NOT EXISTS vector), run Alembic migrations against it, load the small synthetic dataset (--size small), and load the RAG knowledge base by reusing the cached embeddings from S07A so production ingestion costs no extra embedding calls. Check total storage stays well under the free limit. Confirm db-reset refuses to run against it. Do not print the connection string.
+Prepare production on Supabase (the project already exists from S01 part 1.10): use the transaction-mode pooler string (port 6543) as DATABASE_URL and the session-mode pooler string (port 5432) as DATABASE_URL_DIRECT in a separate .env.production file (ignored by git), confirm the Data API is turned off, enable pgvector (CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions), run Alembic migrations against it, load the small synthetic dataset (--size small), and load the RAG knowledge base by reusing the cached embeddings from S07A so production ingestion costs no extra embedding calls. Check total storage stays well under the free limit. Confirm db-reset refuses to run against it. Do not print the connection string.
 ```
 
 ## Part 14.2 — Vercel project for the API

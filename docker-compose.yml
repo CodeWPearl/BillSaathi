@@ -1,4 +1,4 @@
-# Local development database. Production uses Neon (see docs/sessions/S14).
+# Local development database. Production uses Supabase (see docs/sessions/S14).
 # Credentials come from .env (POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB).
 services:
   db:

@@ -23,7 +23,7 @@ Create each one with a normal free account. If any sign-up asks for a credit car
 | 1 | GitHub | Account + empty **public** repo `billsaathi` | — |
 | 2 | Google AI Studio | Gemini API key | `GEMINI_API_KEY` |
 | 3 | Mistral (La Plateforme) | Free API key (phone verification) | `MISTRAL_API_KEY` |
-| 4 | Neon | Free Postgres project → connection string | `DATABASE_URL` (production) |
+| 4 | Supabase | Free project (region Mumbai) → transaction-pooler and session-pooler connection strings; Data API turned off | `DATABASE_URL`, `DATABASE_URL_DIRECT` (production) |
 | 5 | Vercel | Hobby account, sign in with GitHub | — |
 | 6 | Telegram | @BotFather → `/newbot` → token | `TELEGRAM_BOT_TOKEN` |
 | 7 | Meta for Developers | App + WhatsApp product → test number, token, phone number ID | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_VERIFY_TOKEN` |

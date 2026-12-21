@@ -46,7 +46,7 @@ These files turn the BillSaathi plan into 17 working sessions (S00–S15, plus S
 | S11 | Consumer pages | `/chat`, `/bill/[id]` |
 | S12 | Staff and manager pages | Held bills, consumer view, disputes, insights, demo login |
 | S13 | Quality, security, accessibility | Playwright tests, audits, fixes |
-| S14 | Deployment | Live on Vercel + Neon, webhooks, scheduled jobs |
+| S14 | Deployment | Live on Vercel + Supabase, webhooks, scheduled jobs |
 | S15 | Evaluation and launch kit | Results report, README, demo video script, case study |
 
 ## Time guide

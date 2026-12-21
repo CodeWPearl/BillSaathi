@@ -25,3 +25,14 @@ Short records of choices that are not obvious from the code. Newest last.
 
 ## D6 — Sentry is optional and not a dependency (S01)
 `sentry-sdk` is imported only if `SENTRY_DSN` is set and the package is installed. This keeps the free-tier rule: no account is required to run the project.
+
+## D7 — Supabase instead of Neon for the production database (2026-12-21)
+**Context:** the plan used Neon Free. The project owner chose Supabase Free.
+**Decision:** production Postgres runs on Supabase (region Mumbai `ap-south-1`, closest to Kolkata; Vercel functions in `bom1` Mumbai).
+- `DATABASE_URL` = shared pooler, **transaction mode** (port 6543) for the app, with `NullPool` and psycopg `prepare_threshold=None`, because transaction poolers do not support prepared statements.
+- `DATABASE_URL_DIRECT` = shared pooler, **session mode** (port 5432) for Alembic. The real direct connection (`db.<ref>.supabase.co`) is IPv6-only on the free plan, and Vercel and GitHub Actions connect over IPv4. The variable keeps its name to avoid churn.
+- The **Data API is turned off**: FastAPI is the only way in, so no table can be read with the public anon key.
+- pgvector is enabled with `CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions`.
+- `is_hosted_database()` in `app/core/db.py` recognises Supabase URLs, so local-only destructive commands (db-reset) refuse to run against production.
+
+**Trade-offs:** no scale-to-zero wake-up delay, but free projects **pause after 7 days without activity**. The 30-minute reconcile job (S14) keeps it active; before S14, unpause it from the dashboard if needed. Storage is 500 MB, so production loads only the small seed. Supabase's Postgres major version may differ from local Docker (pg16); local Docker and CI will be switched to match it once the project exists.
