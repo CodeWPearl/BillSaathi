@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (ruff, mypy, pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: billsaathi
+          POSTGRES_PASSWORD: billsaathi
+          POSTGRES_DB: billsaathi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U billsaathi"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      APP_ENV: test
+      # CI-only throwaway credentials for the service container above.
+      DATABASE_URL: postgresql+psycopg://billsaathi:billsaathi@localhost:5432/billsaathi_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable pgvector
+        run: PGPASSWORD=billsaathi psql -h localhost -U billsaathi -d billsaathi_test -c "CREATE EXTENSION IF NOT EXISTS vector;"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: api/uv.lock
+      - name: Install Python 3.12 and dependencies
+        run: uv sync --locked --python 3.12
+      - name: Ruff lint
+        run: uv run ruff check .
+      - name: Ruff format check
+        run: uv run ruff format --check .
+      - name: Mypy
+        run: uv run mypy app tests
+      - name: Pytest
+        run: uv run pytest
+
+  web:
+    name: Web (lint, typecheck, i18n, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
