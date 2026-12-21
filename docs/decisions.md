@@ -36,3 +36,8 @@ Short records of choices that are not obvious from the code. Newest last.
 - `is_hosted_database()` in `app/core/db.py` recognises Supabase URLs, so local-only destructive commands (db-reset) refuse to run against production.
 
 **Trade-offs:** no scale-to-zero wake-up delay, but free projects **pause after 7 days without activity**. The 30-minute reconcile job (S14) keeps it active; before S14, unpause it from the dashboard if needed. Storage is 500 MB, so production loads only the small seed. Supabase's Postgres major version may differ from local Docker (pg16); local Docker and CI will be switched to match it once the project exists.
+
+## D8 — pnpm pinned to version 10 (2026-12-22)
+**Context:** the first Vercel build of `web/` failed. pnpm 12 writes `pnpm-lock.yaml` as two YAML documents; Vercel's lockfile reader accepts one, reported the file as broken, and fell back to an old pnpm that cannot download packages on current Node.
+**Decision:** `packageManager` is `pnpm@10.34.10`, which writes a single-document lockfile. Package versions did not change. Local pnpm and CI both read this field.
+**Revisit when:** Vercel's build supports the newer lockfile format.
