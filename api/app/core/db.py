@@ -2,8 +2,14 @@
 
 We use SQLAlchemy's NullPool: every request opens a fresh connection and
 closes it afterwards. On serverless hosting (Vercel) a function instance can
-freeze at any time, so a pool of held-open connections would leak. Neon's
-pooled endpoint (PgBouncer) does the pooling for us on the server side.
+freeze at any time, so a pool of held-open connections would leak. In
+production, Supabase's shared pooler (Supavisor, transaction mode, port 6543)
+does the pooling for us on the server side.
+
+Transaction-mode poolers hand each transaction to whichever server
+connection is free, so server-side prepared statements (which live on one
+connection) break. psycopg 3 prepares a query automatically after it runs
+5 times; `prepare_threshold=None` turns that off.
 """
 
 from collections.abc import Iterator
@@ -23,7 +29,7 @@ class DatabaseNotConfiguredError(RuntimeError):
 def normalise_url(url: str) -> str:
     """Make sure SQLAlchemy uses the psycopg 3 driver.
 
-    Neon and most providers hand out `postgresql://` or `postgres://` URLs;
+    Supabase and most providers hand out `postgresql://` or `postgres://` URLs;
     SQLAlchemy would pick psycopg2 for those, which we do not install.
     """
     for prefix in ("postgresql://", "postgres://"):
@@ -32,17 +38,27 @@ def normalise_url(url: str) -> str:
     return url
 
 
+CONNECT_ARGS: dict[str, object] = {
+    # A cold serverless start plus a far-away pooler can take a few seconds.
+    "connect_timeout": 10,
+    # Required for transaction-mode poolers (see module docstring).
+    "prepare_threshold": None,
+}
+
+
 @lru_cache
 def get_engine() -> Engine:
     url = get_settings().database_url
     if not url:
         raise DatabaseNotConfiguredError("DATABASE_URL is not set")
-    return create_engine(
-        normalise_url(url),
-        poolclass=NullPool,
-        # Neon can take a few seconds to wake from sleep.
-        connect_args={"connect_timeout": 10},
-    )
+    return create_engine(normalise_url(url), poolclass=NullPool, connect_args=CONNECT_ARGS)
+
+
+def is_hosted_database(url: str) -> bool:
+    """True for the hosted production database. Destructive local-only
+    commands (such as db-reset) must refuse to run when this is True."""
+    lowered = url.lower()
+    return "supabase.co" in lowered or "supabase.com" in lowered
 
 
 def get_session() -> Iterator[Session]:

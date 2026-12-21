@@ -2,9 +2,10 @@ import re
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
+from sqlalchemy.pool import NullPool
 
 from app.core.config import REPO_ROOT, Settings
-from app.core.db import normalise_url
+from app.core.db import CONNECT_ARGS, get_engine, is_hosted_database, normalise_url
 from app.core.timeutil import NaiveDatetimeError, ensure_utc, format_local, to_local, utcnow
 
 # ---------- time helper ----------
@@ -78,9 +79,9 @@ def test_secrets_are_hidden_in_repr(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_migration_url_prefers_direct(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@host-pooler/db")
-    monkeypatch.setenv("DATABASE_URL_DIRECT", "postgresql://u:p@host/db")
-    assert _settings().migration_database_url == "postgresql://u:p@host/db"
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@pooler.example.com:6543/db")
+    monkeypatch.setenv("DATABASE_URL_DIRECT", "postgresql://u:p@pooler.example.com:5432/db")
+    assert _settings().migration_database_url == "postgresql://u:p@pooler.example.com:5432/db"
 
 
 def test_env_example_matches_settings() -> None:
@@ -101,6 +102,28 @@ def test_env_example_has_no_secret_values() -> None:
 
 
 # ---------- db url ----------
+
+
+def test_engine_uses_nullpool_and_no_prepared_statements(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@localhost:5432/db")
+    engine = get_engine()
+    assert isinstance(engine.pool, NullPool)
+    assert engine.url.drivername == "postgresql+psycopg"
+    assert CONNECT_ARGS["prepare_threshold"] is None
+
+
+@pytest.mark.parametrize(
+    ("url", "hosted"),
+    [
+        ("postgresql://postgres.abc:pw@aws-0-ap-south-1.pooler.supabase.com:6543/postgres", True),
+        ("postgresql://postgres:pw@db.abcdefgh.supabase.co:5432/postgres", True),
+        ("postgresql+psycopg://billsaathi:pw@localhost:5432/billsaathi", False),
+    ],
+)
+def test_is_hosted_database(url: str, hosted: bool) -> None:
+    assert is_hosted_database(url) is hosted
 
 
 @pytest.mark.parametrize(

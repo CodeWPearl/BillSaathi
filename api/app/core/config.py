@@ -87,7 +87,11 @@ class Settings(BaseSettings):
 
     @property
     def migration_database_url(self) -> str | None:
-        """Alembic uses the direct (non-pooled) URL when one is set."""
+        """URL for Alembic migrations.
+
+        In production this is Supabase's session-mode pooler (port 5432),
+        which reaches the database over IPv4 and supports prepared
+        statements and DDL. Falls back to DATABASE_URL (local Docker)."""
         return self.database_url_direct or self.database_url
 
 
