@@ -37,7 +37,14 @@ Short records of choices that are not obvious from the code. Newest last.
 
 **Trade-offs:** no scale-to-zero wake-up delay, but free projects **pause after 7 days without activity**. The 30-minute reconcile job (S14) keeps it active; before S14, unpause it from the dashboard if needed. Storage is 500 MB, so production loads only the small seed. Supabase's Postgres major version may differ from local Docker (pg16); local Docker and CI will be switched to match it once the project exists.
 
-## D8 — pnpm pinned to version 10 (2026-12-22)
-**Context:** the first Vercel build of `web/` failed. pnpm 12 writes `pnpm-lock.yaml` as two YAML documents; Vercel's lockfile reader accepts one, reported the file as broken, and fell back to an old pnpm that cannot download packages on current Node.
-**Decision:** `packageManager` is `pnpm@10.34.10`, which writes a single-document lockfile. Package versions did not change. Local pnpm and CI both read this field.
-**Revisit when:** Vercel's build supports the newer lockfile format.
+## D8 — pnpm 10 on Vercel, without Corepack (2026-12-22)
+**Context:** the first two Vercel builds of `web/` failed in `pnpm install`, because Vercel ran a very old pnpm that cannot download packages on current Node. Two things were changed:
+1. pnpm 12 writes `pnpm-lock.yaml` as two YAML documents, which that build rejected as broken. `packageManager` is now `pnpm@10.34.10`, which writes one document. Package versions did not change.
+2. With the lockfile fixed, the build still used the old pnpm while `ENABLE_EXPERIMENTAL_COREPACK=1` was set. Setting it to `0` made the same commit build successfully, so Vercel now picks pnpm from the lockfile version.
+
+**Rule:** do not turn on `ENABLE_EXPERIMENTAL_COREPACK` for `billsaathi-web`.
+
+## D9 — Production addresses (2026-12-22)
+- Web: https://billsaathi-web-two.vercel.app (the name `billsaathi-web.vercel.app` belongs to an unrelated app; never link to it)
+- API: https://billsaathi-api.vercel.app, function region Mumbai (`bom1`)
+- Both are Vercel Hobby projects that redeploy on every push to `main`.
