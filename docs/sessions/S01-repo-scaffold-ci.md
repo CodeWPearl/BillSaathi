@@ -71,8 +71,8 @@ Create a tiny throwaway endpoint /api/health/ml that lazily imports LightGBM and
 - [x] CI passes on GitHub
 - [x] `.env` is ignored; `.env.example` is complete
 - [x] next-intl set up with a missing-key test
-- [ ] Walking skeleton live on Vercel + Supabase
-- [ ] ML library confirmed working on Vercel (or switched, with the decision recorded)
+- [x] Walking skeleton live on Vercel + Supabase
+- [x] ML library confirmed working on Vercel (or switched, with the decision recorded)
 
 ## Session log
 
@@ -80,3 +80,9 @@ Create a tiny throwaway endpoint /api/health/ml that lazily imports LightGBM and
 Verified locally: /api/health works directly and through the web rewrite; /bn, /hi, /en render; the browser shows "connected".
 Skipped: DB health against a real database (Docker not installed); 1.6 commit and push (waiting for approval); 1.10 Vercel + Supabase deploy and 1.11 ML runtime check (need the human's accounts).
 Open: the `make dev-*` items in the checklist are `just dev-*`; the CI run on GitHub happens after the first push.
+
+**2026-12-22 (parts 1.6, 1.10 and 1.11 done).** Built: live web app, API (Vercel, Mumbai) and database (Supabase Free, Mumbai, Postgres 17.12, pgvector 0.8.2, Data API off); `/api/health/ml`.
+Changed: pnpm pinned to 10 (D8), Postgres 17 locally and in CI (D10), scikit-learn instead of LightGBM because Vercel has no `libgomp` (D11), and a malformed `DATABASE_URL` can no longer leak part of the password into logs.
+Measured on Vercel: API bundle 299 MB (309 MB with LightGBM); first ML request after a deploy 7.4 s (0.7 s import, 1.1 s model load, the rest is server start); 2.5 s when Vercel starts an extra server; about 1 s or less on a warm one.
+Skipped: local Docker Postgres (Docker Desktop is not installed), so that checklist item stays open. `/api/health/db` is tested in CI and works in production.
+Open: the first request after a quiet period is slow, so the UI needs a friendly loading state; Supabase pauses after 7 days without activity until the S14 job exists.
