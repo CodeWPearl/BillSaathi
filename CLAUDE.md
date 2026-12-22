@@ -50,7 +50,7 @@ These rules keep the live demo working on free plans. Follow them in every sessi
 | --- | --- |
 | Front end | Next.js (App Router, TypeScript), Tailwind CSS, shadcn/ui, Recharts, TanStack Query, Framer Motion, Lucide icons, Auth.js (demo login) |
 | Back end | Python 3.12, FastAPI, Pydantic v2, SQLModel, Alembic, managed with `uv` |
-| Database | PostgreSQL with pgvector (Docker image `pgvector/pgvector:pg16` locally; match the major version to Supabase), Supabase Free in production (region Mumbai `ap-south-1`) with `CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions`, Data API disabled |
+| Database | PostgreSQL with pgvector (Docker image `pgvector/pgvector:pg17` locally; match the major version to Supabase), Supabase Free in production (region Mumbai `ap-south-1`) with `CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions`, Data API disabled |
 | RAG | Knowledge base in Postgres (pgvector HNSW + tsvector full-text), Gemini embeddings (`gemini-embedding-001`, 768 dimensions), hybrid retrieval with reciprocal rank fusion, cited answers with guardrails; no LangChain (own small modules) |
 | ML | pandas, numpy, scikit-learn (Isolation Forest), LightGBM, joblib artifacts, MLflow (local only) |
 | LLM | Provider interface `LLM_PROVIDER=gemini|mistral|ollama`; Gemini free tier is the default online; Mistral free tier is the fallback; Ollama is optional, local only |

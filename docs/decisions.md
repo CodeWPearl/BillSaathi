@@ -48,3 +48,6 @@ Short records of choices that are not obvious from the code. Newest last.
 - Web: https://billsaathi-web-two.vercel.app (the name `billsaathi-web.vercel.app` belongs to an unrelated app; never link to it)
 - API: https://billsaathi-api.vercel.app, function region Mumbai (`bom1`)
 - Both are Vercel Hobby projects that redeploy on every push to `main`.
+
+## D10 — Postgres 17 everywhere (2026-12-22)
+The Supabase project (`billsaathi`, Mumbai, Free) runs Postgres 17.12 with pgvector 0.8.2 in the `extensions` schema, and its Data API is off. Local Docker and CI now use `pgvector/pgvector:pg17`, so tests run on the same major version as production. This replaces the pg16 note in D7 and in the original S01 session text.

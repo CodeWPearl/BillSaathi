@@ -2,7 +2,7 @@
 # Credentials come from .env (POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB).
 services:
   db:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg17
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
