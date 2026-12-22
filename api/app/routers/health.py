@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app.core.config import APP_VERSION, Settings, get_settings
-from app.core.db import DatabaseNotConfiguredError, ping
+from app.core.db import DatabaseNotConfiguredError, DatabaseUrlInvalidError, ping
 
 router = APIRouter(prefix="/api/health", tags=["health"])
 logger = logging.getLogger(__name__)
@@ -36,6 +36,11 @@ def health_db() -> DbHealthResponse | JSONResponse:
         ping()
     except DatabaseNotConfiguredError:
         body = DbHealthResponse(status="error", detail="database not configured")
+        return JSONResponse(status_code=503, content=body.model_dump())
+    except DatabaseUrlInvalidError as exc:
+        # No traceback here: the message alone is safe to log.
+        logger.error("database health check failed: %s", exc)
+        body = DbHealthResponse(status="error", detail="database url invalid")
         return JSONResponse(status_code=503, content=body.model_dump())
     except Exception:
         # Never leak connection strings or driver messages to the client.

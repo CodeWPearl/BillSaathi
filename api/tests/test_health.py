@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import APP_VERSION, get_settings
-from app.core.db import DatabaseNotConfiguredError, ping
+from app.core.db import DatabaseNotConfiguredError, normalise_url, ping
 
 
 def test_health_returns_ok_and_version(client: TestClient) -> None:
@@ -60,3 +60,32 @@ def test_health_db_ok_with_database(client: TestClient) -> None:
     response = client.get("/api/health/db")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "detail": None}
+
+
+def test_health_db_never_logs_part_of_the_password(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """An unescaped '@' once made the driver log half the password as a host name."""
+    records: list[str] = []
+    monkeypatch.setattr(
+        "app.routers.health.logger.error", lambda msg, *args: records.append(msg % args)
+    )
+    monkeypatch.setattr(
+        "app.routers.health.ping",
+        lambda: normalise_url(
+            "postgresql://user:fakepart1@fakepart2@db.example.test:6543/postgres"
+        ),
+    )
+    response = client.get("/api/health/db")
+    assert response.status_code == 503
+    assert response.json() == {"status": "error", "detail": "database url invalid"}
+    captured = capfd.readouterr()
+    logged = " ".join(records) + captured.out + captured.err
+    assert "percent-encode" in logged
+    assert "fakepart" not in logged
+    assert "fakepart" not in response.text
+
+
+def test_percent_encoded_password_is_accepted() -> None:
+    url = "postgresql://user:fake%40pass@db.example.test:6543/postgres"
+    assert normalise_url(url) == url.replace("postgresql://", "postgresql+psycopg://")

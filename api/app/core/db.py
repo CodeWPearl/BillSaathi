@@ -26,12 +26,25 @@ class DatabaseNotConfiguredError(RuntimeError):
     """Raised when DATABASE_URL is missing."""
 
 
+class DatabaseUrlInvalidError(RuntimeError):
+    """Raised when DATABASE_URL cannot be parsed safely.
+
+    The message must never contain the URL or any part of it."""
+
+
 def normalise_url(url: str) -> str:
     """Make sure SQLAlchemy uses the psycopg 3 driver.
 
     Supabase and most providers hand out `postgresql://` or `postgres://` URLs;
     SQLAlchemy would pick psycopg2 for those, which we do not install.
     """
+    # An unescaped "@" in the password makes the driver read the rest of the
+    # password as the host name, and then print it in its error message.
+    if url.count("@") > 1:
+        raise DatabaseUrlInvalidError(
+            "DATABASE_URL has more than one '@': percent-encode special characters "
+            "in the password, or use a password with only letters and digits"
+        )
     for prefix in ("postgresql://", "postgres://"):
         if url.startswith(prefix):
             return "postgresql+psycopg://" + url[len(prefix) :]
