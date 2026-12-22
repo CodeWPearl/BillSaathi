@@ -6,7 +6,7 @@ An AI billing-resolution prototype for a Kolkata electricity utility: it checks 
 
 ## Status
 
-Work in progress. See `docs/sessions/` for the build plan and `docs/LEARNING-LOG.md` for notes.
+Work in progress: the skeleton is live at https://billsaathi-web-two.vercel.app; features come next. See `docs/sessions/` for the build plan and `docs/LEARNING-LOG.md` for notes.
 
 ## Local development
 
