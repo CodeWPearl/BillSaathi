@@ -7,14 +7,13 @@ from fastapi.testclient import TestClient
 from app.core.mlcheck import ARTIFACTS, check_library
 
 
-def test_health_ml_loads_both_models_and_predicts(client: TestClient) -> None:
+def test_health_ml_loads_the_model_and_predicts(client: TestClient) -> None:
     response = client.get("/api/health/ml")
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "ok"
-    for name in ("sklearn", "lightgbm"):
-        # The dummy target is x1 + 2*x2 + 3*x3, so 0.5 everywhere is about 3.
-        assert body["libraries"][name]["prediction"] == pytest.approx(3.0, abs=0.5)
+    # The dummy target is x1 + 2*x2 + 3*x3, so 0.5 everywhere is about 3.
+    assert body["libraries"]["sklearn"]["prediction"] == pytest.approx(3.0, abs=0.5)
 
 
 def test_health_ml_reports_a_broken_library_without_details(
@@ -26,7 +25,7 @@ def test_health_ml_reports_a_broken_library_without_details(
     monkeypatch.setattr("app.core.mlcheck.importlib.import_module", broken)
     response = client.get("/api/health/ml")
     assert response.status_code == 503
-    assert response.json()["libraries"]["lightgbm"]["detail"] == "OSError"
+    assert response.json()["libraries"]["sklearn"]["detail"] == "OSError"
     assert "libgomp" not in response.text
 
 
@@ -40,8 +39,5 @@ def test_healthcheck_models_stay_small() -> None:
 
 
 def test_app_start_does_not_import_ml_libraries() -> None:
-    code = (
-        "import sys, app.main; "
-        "sys.exit(any(m in sys.modules for m in ('sklearn', 'lightgbm', 'pandas')))"
-    )
+    code = "import sys, app.main; sys.exit(any(m in sys.modules for m in ('sklearn', 'pandas')))"
     assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0

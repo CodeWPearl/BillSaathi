@@ -1,4 +1,7 @@
-"""Proves that the ML libraries load and predict on the hosting platform.
+"""Proves that the ML library loads and predicts on the hosting platform.
+
+LightGBM cannot run on Vercel (no libgomp there), so the project uses
+scikit-learn; see docs/decisions.md D11.
 
 Heavy libraries are imported inside the functions, never at module level, so
 endpoints that do not need them stay fast. Only trusted artifacts committed to
@@ -60,9 +63,4 @@ def check_library(module: str, artifact: str) -> LibraryCheck:
 
 
 def check_all() -> dict[str, LibraryCheck]:
-    # scikit-learn goes first: LightGBM imports it, so the LightGBM import time
-    # is the extra cost on top of scikit-learn.
-    return {
-        "sklearn": check_library("sklearn", "healthcheck_sklearn.joblib"),
-        "lightgbm": check_library("lightgbm", "healthcheck_lightgbm.joblib"),
-    }
+    return {"sklearn": check_library("sklearn", "healthcheck_sklearn.joblib")}

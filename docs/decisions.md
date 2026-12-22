@@ -51,3 +51,10 @@ Short records of choices that are not obvious from the code. Newest last.
 
 ## D10 — Postgres 17 everywhere (2026-12-22)
 The Supabase project (`billsaathi`, Mumbai, Free) runs Postgres 17.12 with pgvector 0.8.2 in the `extensions` schema, and its Data API is off. Local Docker and CI now use `pgvector/pgvector:pg17`, so tests run on the same major version as production. This replaces the pg16 note in D7 and in the original S01 session text.
+
+## D11 — scikit-learn instead of LightGBM (2026-12-22)
+**Context:** `/api/health/ml` was deployed to Vercel to test both libraries. scikit-learn 1.10.0 loaded and predicted. LightGBM 4.7.0 failed with `OSError: libgomp.so.1: cannot open shared object file`: it needs a system library that Vercel's Python runtime does not have, and we cannot install system packages there.
+
+**Decision:** use scikit-learn `HistGradientBoostingClassifier` and `HistGradientBoostingRegressor` (with `loss="quantile"` for forecasts) wherever the session files say LightGBM. LightGBM is removed from the dependencies.
+
+**Trade-offs:** both use histogram-based gradient boosting, so accuracy should be similar on our small tabular data (to be measured, not assumed). We lose some LightGBM options and gain a smaller bundle and one library fewer.
